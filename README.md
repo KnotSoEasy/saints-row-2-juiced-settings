@@ -12,7 +12,20 @@ This repo contains **only my settings file and instructions**. It does **not** c
   - SHA-256 of that zip: `d5b3436122cf7fd602be7719ddc79bdcd24655a0e4f0e2ad630b196b31d1bc7f`
 - **`settings/juiced.ini`** from this repo
 
-## Install (do this yourself, about 5 minutes)
+## Easy install (recommended)
+
+1. Close the game. Download this repo: green **Code** button → **Download ZIP**, then extract it.
+2. Double-click **`Install.bat`**. It:
+   - finds your Saints Row 2 folder (Steam or GOG, or asks you for the path)
+   - downloads `SR2_JUICED.zip` straight from the **official Kobraworks release** and checks its SHA-256, stopping if it doesn't match
+   - backs up your `DFEngine.dll` and `juiced.ini` to `Juiced_install_backup` in the game folder
+   - extracts Juiced (including `patches\` and `JuicedSteamXDel.bat`) and copies in my `juiced.ini`
+3. **Steam only:** the game folder opens when it finishes. Double-click **`JuicedSteamXDel.bat`** and click **Yes** on the admin prompt (see step 3 below for what it does). The installer doesn't run it for you.
+4. Set the in-game options from step 6 below.
+
+If Windows SmartScreen warns about `Install.bat`, click **More info → Run anyway**. It's a one-line launcher for `Install.ps1`, which is plain text you can read first.
+
+## Manual install (about 5 minutes)
 
 1. **Close the game.** Open the game folder: Steam → right-click Saints Row 2 → Manage → Browse local files.
    Usually `...\steamapps\common\Saints Row 2`.

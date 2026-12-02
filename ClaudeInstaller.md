@@ -22,6 +22,20 @@ On the **Steam** version, Juiced only boots after `JuicedSteamXDel.bat` patches 
 
 Never commit, upload or send `SR2_pc.exe`, `sr2_pc_unpatched.exe`, or any other Saints Row 2 file. The patched exe is a copyrighted game file with its DRM removed. Every user patches their own copy.
 
+## Shortcut: `Install.ps1`
+
+`Install.ps1` (launched by `Install.bat`) does steps 1–5 and 7 below:
+- finds the game folder via the Steam registry and `libraryfolders.vdf` (or common GOG paths)
+- downloads the official zip and checks the hardcoded SHA-256
+- backs up `DFEngine.dll` and `juiced.ini` to `<game>\Juiced_install_backup`
+- extracts everything and copies in `settings\juiced.ini`
+
+It **never runs `JuicedSteamXDel.bat`**. Read it before running it.
+
+- **Parameters:** `-GameDir <path>` and `-ZipPath <already downloaded SR2_JUICED.zip>`.
+- **Testing:** pass `-ZipPath` and a dummy `-GameDir` to exercise it without touching a real install.
+- **Interactive prompts:** it ends with `Read-Host`, so pipe input (`'' | powershell -File Install.ps1 ...`) if you run it non-interactively.
+
 ## Install steps (what you may do)
 
 1. **Find the game folder.** Usually `<SteamLibrary>\steamapps\common\Saints Row 2`; check that `SR2_pc.exe` is there.
@@ -71,7 +85,7 @@ Never commit, upload or send `SR2_pc.exe`, `sr2_pc_unpatched.exe`, or any other 
 
 ## Is this safe? (security notes)
 
-- **This repo:** text only (Markdown, an `.ini`, license texts). No executables or scripts.
+- **This repo:** text only (Markdown, an `.ini`, license texts, plus `Install.ps1` and the one-line `Install.bat` launcher). No executables. The installer only downloads from the official Kobraworks release URL and refuses a zip whose hash doesn't match.
 - **The Juiced Patch:**
   - open source (GPL-3.0) from the Kobraworks GitHub org
   - the release asset digest is published by GitHub and can be checked
