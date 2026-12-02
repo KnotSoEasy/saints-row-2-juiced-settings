@@ -1,0 +1,10 @@
+Third-party notices
+
+Saints Row 2 Juiced Patch
+  Copyright (C) 2024-2026 Kobraworks Modding Group and contributors
+  License: GNU GPL v3 or later, with an additional permission under section 7
+  (LICENSES/Juiced-LICENSE-GPL3.txt, LICENSES/Juiced-LICENSE-EXCEPTION.txt)
+  Source: https://github.com/kobraworksmodding/Saints-Row-2-Juiced-Patch
+  settings/juiced.ini is Juiced's configuration file with values changed by the repo owner.
+
+Saints Row 2 is owned by its respective rights holders. This repository contains no game files.
