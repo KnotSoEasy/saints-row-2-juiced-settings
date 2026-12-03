@@ -1,15 +1,20 @@
 # Installs the Saints Row 2 Juiced Patch v9.3.2 plus this repo's juiced.ini.
 # - Downloads SR2_JUICED.zip from the official Kobraworks GitHub release and checks its SHA-256.
 # - Backs up DFEngine.dll and juiced.ini, extracts Juiced into the game folder, copies in settings\juiced.ini.
+# - Then the fan-made PC DLC 1.0.1 (Ultor Exposed, Corporate Warfare, Unkut Pack; by Tervel1337 / KobraWorks) from
+#   SaintsRowMods.com, checks its SHA-256 and extracts its DLC folder into the game folder. Skip it with -NoDLC.
 # - Does NOT run JuicedSteamXDel.bat; Steam users double-click it themselves afterwards.
-# Usage: double-click Install.bat, or:  powershell -ExecutionPolicy Bypass -File Install.ps1 [-GameDir <path>] [-ZipPath <SR2_JUICED.zip>]
-param([string]$GameDir, [string]$ZipPath)
+# Usage: double-click Install.bat, or:
+#   powershell -ExecutionPolicy Bypass -File Install.ps1 [-GameDir <path>] [-ZipPath <SR2_JUICED.zip>] [-DlcZipPath <DLC 1.0.1.zip>] [-NoDLC]
+param([string]$GameDir, [string]$ZipPath, [string]$DlcZipPath, [switch]$NoDLC)
 $ErrorActionPreference = 'Stop'
 
 $Version = 'v9.3.2'
 $Url     = "https://github.com/kobraworksmodding/Saints-Row-2-Juiced-Patch/releases/download/$Version/SR2_JUICED.zip"
 $Sha256  = 'D5B3436122CF7FD602BE7719DDC79BDCD24655A0E4F0E2AD630B196B31D1BC7F'
 $IniUrl  = 'https://raw.githubusercontent.com/KnotSoEasy/saints-row-2-juiced-settings/main/settings/juiced.ini'
+$DlcUrl    = 'https://www.saintsrowmods.com/files/mods/DLC%201.0.1.zip'   # official link from the mod's thread
+$DlcSha256 = 'A0B7363CAC5FE816B53C11062C64E07E1A8CF26A06713BEBCEA3A88C51086BFF'
 
 function Stop-Install($msg) { Write-Host "`n$msg" -ForegroundColor Red; Read-Host 'Press Enter to close'; exit 1 }
 
@@ -80,6 +85,20 @@ if (-not (Test-Path $ini)) {
 Copy-Item $ini (Join-Path $GameDir 'juiced.ini') -Force
 Write-Host 'Installed the max-quality juiced.ini.' -ForegroundColor Green
 
+# The PC DLC: only adds a DLC folder (no game files replaced). juiced.ini already has EnableDLC=1.
+if (-not $NoDLC) {
+    if (-not $DlcZipPath) {
+        $DlcZipPath = Join-Path $tmp 'DLC 1.0.1.zip'
+        Write-Host "`nDownloading the PC DLC 1.0.1 (about 310 MB) from SaintsRowMods.com..."
+        Invoke-WebRequest -Uri $DlcUrl -OutFile $DlcZipPath -UseBasicParsing -UserAgent 'Mozilla/5.0'
+    }
+    $hash = (Get-FileHash -LiteralPath $DlcZipPath -Algorithm SHA256).Hash
+    if ($hash -ne $DlcSha256) { Stop-Install "DLC checksum mismatch - not the official DLC 1.0.1 zip. Juiced is installed; the DLC was not.`nExpected $DlcSha256`nGot      $hash" }
+    Write-Host 'DLC checksum OK. Extracting the DLC folder...'
+    Expand-Archive -LiteralPath $DlcZipPath -DestinationPath $GameDir -Force
+    Write-Host 'Installed the DLC. Start a NEW save for it (its makers warn modded/old saves can cause issues).' -ForegroundColor Green
+}
+
 # Next steps
 $patched = Test-Path (Join-Path $GameDir 'sr2_pc_unpatched.exe')
 $steam   = $GameDir -match '\\steamapps\\common\\'
@@ -101,6 +120,6 @@ ONE STEP LEFT (Steam version) - you have to do this yourself:
 Write-Host @"
 
 In game, Options > Display: your resolution, Windowed (= borderless), MSAA 8x, everything else highest, V-sync off with G-SYNC/FreeSync.
-Undo: delete the Juiced files, restore DFEngine.dll from Juiced_install_backup, or use Steam > Verify integrity of game files.
+Undo: delete the Juiced files and the DLC folder, restore DFEngine.dll from Juiced_install_backup, or use Steam > Verify integrity of game files.
 "@
 Read-Host 'Press Enter to close'

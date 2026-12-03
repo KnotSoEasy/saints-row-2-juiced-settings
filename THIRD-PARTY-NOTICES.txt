@@ -7,4 +7,8 @@ Saints Row 2 Juiced Patch
   Source: https://github.com/kobraworksmodding/Saints-Row-2-Juiced-Patch
   settings/juiced.ini is Juiced's configuration file with values changed by the repo owner.
 
+Saints Row 2 PC DLC 1.0.1 (not included; downloaded by Install.ps1 from its official link)
+  By Tervel1337, Dropoff and Clippy95 (KobraWorks) and contributors
+  https://www.saintsrowmods.com/forum/threads/sr2-pc-dlc.24993/
+
 Saints Row 2 is owned by its respective rights holders. This repository contains no game files.

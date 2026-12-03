@@ -7,7 +7,8 @@ You are helping a user install the **Saints Row 2 Juiced Patch** with the settin
 - `settings/juiced.ini`: the repo owner's Juiced config. It's the only file you install from here. It's plain text, so read it before copying.
 - `README.md`: the user-facing steps. Follow them, with the rules below.
 - `LICENSES/`: the Juiced Patch license (GPL-3.0 plus a section 7 exception).
-- **Not here:** Juiced binaries and Saints Row 2 files. The user gets Juiced from the official release, and the game from their own Steam or GOG copy.
+- `extras/Saints Row 2 Unlockables and Cheats.html`: a standalone reference page for the user. Nothing to install.
+- **Not here:** Juiced binaries, the PC DLC files and Saints Row 2 files. The user gets Juiced from the official release, and the game from their own Steam or GOG copy.
 
 ## Rule 1: the user runs `JuicedSteamXDel.bat` themselves, not you
 
@@ -30,9 +31,10 @@ Never commit, upload or send `SR2_pc.exe`, `sr2_pc_unpatched.exe`, or any other 
 - backs up `DFEngine.dll` and `juiced.ini` to `<game>\Juiced_install_backup`
 - extracts everything and copies in `settings\juiced.ini`
 
-It **never runs `JuicedSteamXDel.bat`**. Read it before running it.
+It also installs the PC DLC (step 8 below) unless given `-NoDLC`. It **never runs `JuicedSteamXDel.bat`**. Read it before running it.
 
-- **Parameters:** `-GameDir <path>` and `-ZipPath <already downloaded SR2_JUICED.zip>`.
+- **Parameters:** `-GameDir <path>`, `-ZipPath <already downloaded SR2_JUICED.zip>`, `-DlcZipPath <already downloaded DLC 1.0.1.zip>`, `-NoDLC`.
+- **Download size:** the DLC is about 310 MB. Ask the user before downloading it; if they already have the zip, pass `-DlcZipPath`.
 - **Testing:** pass `-ZipPath` and a dummy `-GameDir` to exercise it without touching a real install.
 - **Interactive prompts:** it ends with `Read-Host`, so pipe input (`'' | powershell -File Install.ps1 ...`) if you run it non-interactively.
 
@@ -50,7 +52,16 @@ It **never runs `JuicedSteamXDel.bat`**. Read it before running it.
 5. **Extract the zip into the game folder.** Include `patches\` and `JuicedSteamXDel.bat` so the user can run the bat. Copying files is fine; running the bat is not (Rule 1).
 6. **Tell the user to run `JuicedSteamXDel.bat`** (Steam only) and approve the admin prompt. Wait for them to confirm the game opens.
 7. **Install the settings.** Copy this repo's `settings/juiced.ini` over the game folder's `juiced.ini`, backing up the old one first.
-8. **In-game settings.** The user sets these in Options → Display; they live in the binary `%LOCALAPPDATA%\THQ\Saints Row 2\settings.dat`, so don't edit that file.
+8. **Optional: the PC DLC 1.0.1** (Ultor Exposed, Corporate Warfare, The Unkut Pack; fan port by Tervel1337 / KobraWorks).
+   - **Source:** only the official thread <https://www.saintsrowmods.com/forum/threads/sr2-pc-dlc.24993/>; its direct link is
+     `https://www.saintsrowmods.com/files/mods/DLC%201.0.1.zip`. Don't use mirrors or re-uploads, and don't rehost it (no redistribution terms are published).
+   - **Verify:** SHA-256 `a0b7363cac5fe816b53c11062c64e07e1a8cf26a06713bebcea3a88c51086bff`. The zip holds only a top-level `DLC/` folder of
+     game data (~2,490 files, no executables).
+   - **Install:** extract so `DLC\` sits in the game folder next to `SR2_pc.exe`. It replaces nothing, so no backup is needed; undo = delete `DLC\`.
+   - **Settings:** needs Juiced 9.2.0+ and `EnableDLC=1` under `[DLC]` (already set in this repo's `juiced.ini`). Without the folder,
+     Juiced logs `Unable to find directory DLC` in `debug.txt`.
+   - **Tell the user:** start a new save (old/modded saves may have issues), it doesn't work with Gentlemen of the Row (GotR), and co-op works.
+9. **In-game settings.** The user sets these in Options → Display; they live in the binary `%LOCALAPPDATA%\THQ\Saints Row 2\settings.dat`, so don't edit that file.
    - Native resolution
    - **Windowed** (Juiced makes it borderless)
    - MSAA 8x
@@ -79,7 +90,7 @@ It **never runs `JuicedSteamXDel.bat`**. Read it before running it.
 
 ## Undo
 
-1. Remove the added Juiced files and folders (`Mods`, `Juiced`, `SDL3.dll`, `discord_game_sdk.dll`, `juiced.ini`, `patches`, the bat, etc.).
+1. Remove the added Juiced files and folders (`Mods`, `Juiced`, `SDL3.dll`, `discord_game_sdk.dll`, `juiced.ini`, `patches`, the bat, etc.) and the `DLC` folder.
 2. Restore the backed-up `DFEngine.dll`.
 3. For the exe, have the user run Steam → **Verify integrity of game files**. That also restores the original `SR2_pc.exe`.
 
@@ -91,5 +102,6 @@ It **never runs `JuicedSteamXDel.bat`**. Read it before running it.
   - the release asset digest is published by GitHub and can be checked
   - it replaces one game DLL and adds mod files
   - Discord Rich Presence and update checks (`UpdateChecks=1`) make network calls; set both to `0` if the user wants it offline.
+- **The PC DLC:** a data-only folder from the mod authors' own site; the installer refuses a zip whose hash doesn't match.
 - **`xdelta3.exe`** is the standard open-source delta tool. It only runs when the user runs the bat.
 - **Antivirus:** some flag modded game DLLs heuristically. Check the hash against the official digest rather than adding exclusions.
